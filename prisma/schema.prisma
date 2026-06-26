@@ -1,0 +1,104 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model Supplier {
+  id           String      @id @default(uuid())
+  nama         String
+  no_hp        String?
+  alamat       String?     @db.Text
+  nama_kebun   String?
+  no_rekening  String?
+  nama_bank    String?
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+  
+  kendaraan    Kendaraan[]
+  transaksi    Transaksi[]
+}
+
+enum JenisKendaraan {
+  TRUK
+  PICK_UP
+  COLT_DIESEL
+}
+
+model Kendaraan {
+  id              String         @id @default(uuid())
+  plat_nomor      String         @unique
+  jenis_kendaraan JenisKendaraan
+  nama_sopir      String?
+  supplier_id     String
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  supplier        Supplier       @relation(fields: [supplier_id], references: [id])
+  transaksi       Transaksi[]
+}
+
+model HargaSawit {
+  id           String   @id @default(uuid())
+  tanggal      DateTime @unique
+  harga_per_kg Float
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Transaksi {
+  id           String   @id @default(uuid())
+  no_transaksi String   @unique
+  tanggal      DateTime @default(now())
+  
+  supplier_id  String
+  supplier     Supplier @relation(fields: [supplier_id], references: [id])
+
+  kendaraan_id String
+  kendaraan    Kendaraan @relation(fields: [kendaraan_id], references: [id])
+
+  nama_sopir   String?
+
+  berat_bruto  Float
+  berat_tara   Float
+  berat_netto  Float
+  
+  harga_per_kg Float
+  total_nilai  Float
+
+  grading      Grading?
+  
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Grading {
+  id                     String    @id @default(uuid())
+  transaksi_id           String    @unique
+  transaksi              Transaksi @relation(fields: [transaksi_id], references: [id], onDelete: Cascade)
+  
+  persen_mentah          Float     @default(0) // 5%
+  persen_lewat_matang    Float     @default(0) // 2%
+  persen_sampah          Float     @default(0) // 2%
+  persen_tangkai_panjang Float     @default(0) // 1%
+  
+  total_potongan_persen  Float     @default(0)
+  nilai_setelah_potongan Float     @default(0)
+
+  createdAt              DateTime  @default(now())
+  updatedAt              DateTime  @updatedAt
+}
+
+model Admin {
+  id        String   @id @default(uuid())
+  username  String   @unique
+  password  String
+  nama      String
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}

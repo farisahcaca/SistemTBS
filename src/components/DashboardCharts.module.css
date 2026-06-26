@@ -1,0 +1,68 @@
+.chartsGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+}
+
+.chartCard {
+  display: flex;
+  flex-direction: column;
+  padding: 2rem;
+  background-color: var(--color-surface);
+  border-radius: var(--radius-2xl);
+  border: none;
+  box-shadow: 0 10px 30px -10px rgba(44, 53, 33, 0.08), 0 4px 6px -4px rgba(44, 53, 33, 0.04);
+  transition: box-shadow 0.3s ease, transform 0.3s ease;
+}
+
+.chartCard:hover {
+  box-shadow: 0 20px 40px -15px rgba(44, 53, 33, 0.15);
+  transform: translateY(-2px);
+}
+
+.chartsGrid > .chartCard:nth-child(3) {
+  grid-column: span 2;
+}
+
+.chartTitle {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--color-text-main);
+  margin-bottom: 1.75rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  letter-spacing: -0.01em;
+}
+
+.chartTitle::before {
+  content: '';
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  background-color: var(--color-primary);
+  border-radius: 50%;
+  box-shadow: 0 0 10px var(--color-primary-light);
+}
+
+.chartWrapper {
+  flex: 1;
+  min-height: 250px;
+  position: relative;
+  width: 100%;
+}
+
+/* Responsive overrides for charts */
+@media (max-width: 1023px) {
+  .chartsGrid {
+    grid-template-columns: 1fr;
+  }
+  
+  .chartsGrid > .chartCard:nth-child(3) {
+    grid-column: span 1;
+  }
+  
+  .chartWrapper {
+    min-height: 220px;
+  }
+}
